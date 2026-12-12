@@ -282,8 +282,10 @@ internal fun ExamInfoCard(examType: TopikExamType) {
 @Composable
 internal fun TargetScoreCard(examType: TopikExamType, targetScore: Int, onSelectTargetScore: (Int) -> Unit) {
     val presets = if (examType == TopikExamType.TOPIK_I) {
-        listOf(80, 120, 160, 200)
+        // 1급 80点 / 2급 140点の合格ラインと、2급 安定・満点。
+        listOf(80, 140, 160, 200)
     } else {
+        // 3級 120 / 4級 150 / 5級 190 / 6級 230 / 満点。
         listOf(120, 150, 190, 230, 300)
     }
     Surface(

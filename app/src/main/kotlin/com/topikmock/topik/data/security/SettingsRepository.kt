@@ -8,8 +8,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.topikmock.topik.BuildConfig
 import com.topikmock.topik.domain.gateway.AiModelConfig
 import com.topikmock.topik.domain.gateway.AiProvider
+import com.topikmock.topik.domain.model.TopikExamType
+import com.topikmock.topik.domain.model.TopikLevel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -24,8 +27,15 @@ data class AppSettings(
     val lastConnectionTierLabel: String = ""
 ) {
     companion object {
-        /** 目標スコア（TOPIK I は200点、TOPIK II は300点満点）。 */
-        const val DEFAULT_TARGET_SCORE = 180
+        /** 目標スコア（TOPIK I は200点、TOPIK II は300点満点）。既定は 2급 / 4급 の合格ライン。 */
+        val DEFAULT_TARGET_SCORE: Int = if (
+            TopikExamType.fromBuildValue(BuildConfig.EXAM_TYPE) == TopikExamType.TOPIK_II
+        ) {
+            TopikLevel.LEVEL_4.minScore
+        } else {
+            TopikLevel.LEVEL_2.minScore
+        }
+
         const val DEFAULT_CACHE_LIMIT_MB = 500
     }
 }
