@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cd_back">戻る</string>
+    <string name="cd_settings">設定</string>
+    <string name="cd_history">履歴と分析</string>
+    <string name="cd_home">ホームへ戻る</string>
+    <string name="cd_pause">一時停止メニュー</string>
+    <string name="cd_flag">見直しフラグ</string>
+    <string name="cd_grid">問題一覧</string>
+    <string name="cd_close">閉じる</string>
+    <string name="cd_strike">選択肢を除外</string>
+    <string name="cd_regenerate">問題セットを再生成</string>
+    <string name="cd_play_pause">再生または一時停止</string>
+</resources>

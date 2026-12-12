@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Headphone headband arch -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34.00,55.50 A20.00,20.00 0 0 1 74.00,55.50"
+        android:strokeWidth="5.4"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M38.00,43.50 A20.00,20.00 0 0 1 67.50,41.50"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:strokeColor="#A6BAE6FD" />
+
+    <!-- Left earcup & cushion accent -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M33.20,51.20 L34.80,51.20 Q38.00,51.20 38.00,54.40 L38.00,66.40 Q38.00,69.60 34.80,69.60 L33.20,69.60 Q30.00,69.60 30.00,66.40 L30.00,54.40 Q30.00,51.20 33.20,51.20 Z" />
+    <path
+        android:fillColor="#FFBAE6FD"
+        android:pathData="M36.60,53.60 L38.00,53.60 Q39.20,53.60 39.20,54.80 L39.20,66.00 Q39.20,67.20 38.00,67.20 L36.60,67.20 Z" />
+
+    <!-- Right earcup & cushion accent -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M73.20,51.20 L74.80,51.20 Q78.00,51.20 78.00,54.40 L78.00,66.40 Q78.00,69.60 74.80,69.60 L73.20,69.60 Q70.00,69.60 70.00,66.40 L70.00,54.40 Q70.00,51.20 73.20,51.20 Z" />
+    <path
+        android:fillColor="#FFBAE6FD"
+        android:pathData="M70.00,53.60 L71.40,53.60 L71.40,67.20 L70.00,67.20 Q68.80,67.20 68.80,66.00 L68.80,54.80 Q68.80,53.60 70.00,53.60 Z" />
+
+    <!-- Three glowing teal-mint audio equalizer bars -->
+    <path
+        android:fillColor="#FF2DD4BF"
+        android:pathData="M45.80,54.20 L46.80,54.20 Q48.20,54.20 48.20,55.60 L48.20,65.20 Q48.20,66.60 46.80,66.60 L45.80,66.60 Q44.40,66.60 44.40,65.20 L44.40,55.60 Q44.40,54.20 45.80,54.20 Z" />
+    <path
+        android:pathData="M53.30,48.60 L54.70,48.60 Q56.20,48.60 56.20,50.10 L56.20,69.70 Q56.20,71.20 54.70,71.20 L53.30,71.20 Q51.80,71.20 51.80,69.70 L51.80,50.10 Q51.80,48.60 53.30,48.60 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="48.6"
+                android:endX="54"
+                android:endY="71.2"
+                android:type="linear">
+                <item android:color="#FF6EE7B7" android:offset="0.0" />
+                <item android:color="#FF14B8A6" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FF34D399"
+        android:pathData="M61.20,52.40 L62.20,52.40 Q63.60,52.40 63.60,53.80 L63.60,66.20 Q63.60,67.60 62.20,67.60 L61.20,67.60 Q59.80,67.60 59.80,66.20 L59.80,53.80 Q59.80,52.40 61.20,52.40 Z" />
+
+    <!-- Top-right AI 4-point sparkle -->
+    <path
+        android:pathData="M74.40,28.00 L75.85,31.95 L79.80,33.40 L75.85,34.85 L74.40,38.80 L72.95,34.85 L69.00,33.40 L72.95,31.95 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="74.4"
+                android:startY="28.0"
+                android:endX="74.4"
+                android:endY="38.8"
+                android:type="linear">
+                <item android:color="#FFFDE68A" android:offset="0.0" />
+                <item android:color="#FFF59E0B" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
