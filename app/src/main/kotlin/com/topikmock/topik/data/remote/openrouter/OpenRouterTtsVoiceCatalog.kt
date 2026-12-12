@@ -67,7 +67,8 @@ internal object OpenRouterTtsVoiceCatalog {
     }
 
     private val kokoroZhVoices = listOf("zf_xiaobei", "zf_xiaoni", "zm_yunjian", "zm_yunxi")
-    private val qwenZhVoices = listOf("longanhuan_v3.1", "longanlingxin_v3.1", "longanfengyue_v3.1", "xunanchuan_v3.1")
+    private const val QWEN_KO_FEMALE = "longanhuan_v3.1"
+    private const val QWEN_KO_MALE = "qwen-audio-3.1-tts-flash-haneul_ko"
     private val heygenVoices = listOf("nadine", "noelle", "bram", "gareth")
     private val geminiVoices = listOf("Kore", "Aoede", "Puck", "Fenrir")
 
@@ -78,7 +79,9 @@ internal object OpenRouterTtsVoiceCatalog {
             lower.startsWith("fish-audio/") -> ""
             lower.startsWith("heygen/") -> heygenVoices[idx]
             lower.startsWith("google/") -> geminiVoices[idx]
-            lower.startsWith("qwen/") -> qwenZhVoices[idx]
+            // Qwen の韓国語対応音声は女性 longanhuan と男性 haneul_ko の2つのみ。
+            // 他の qwen 音声は韓国語非対応のため、性別ごとに固定する。
+            lower.startsWith("qwen/") -> if (isFemale) QWEN_KO_FEMALE else QWEN_KO_MALE
             lower.startsWith("elevenlabs/") -> if (isFemale) "sarah" else "george"
             lower.startsWith("x-ai/") -> if (isFemale) "eve" else "leo"
             else -> kokoroZhVoices[idx]

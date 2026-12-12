@@ -45,6 +45,11 @@ AI 生成（Gemini Structured Outputs / OpenRouter）で TOPIK 形式の 듣기�
 
 ## 3. パート別スキーマと生成方針
 
+韓国語が入るすべてのフィールドは **ハングルのみ**（数字・句読点・必要な固有名詞のラテン文字は可）とし、
+ローマ字表記は `romanization` フィールドにだけ入れる。IPA（発音記号）やローマ字のみの本文は
+`KoreanScriptGuard` が検出して再生成させる。システムプロンプトと聴解プロンプトは韓国語で記述し、
+話者ラベル（`남자:` 等）を本文に含めないことを明示している。
+
 | パート | DTO / スキーマ | 生成単位 | ポイント |
 |---|---|---|---|
 | `LISTENING_SHORT` | `DialogueBatchResponseDto` | まとめて `count` 問 | 台本は `turns[{speaker,text}]`（`남자`/`여자`）。話者名は発話 text に含めず、TTS は text のみ読み上げる |
@@ -88,6 +93,10 @@ AI 生成（Gemini Structured Outputs / OpenRouter）で TOPIK 形式の 듣기�
 
 ## 5. 音声合成
 
+- **Qwen Audio 3.1 TTS Flash（既定）**: 韓国語に対応する音声は次の2つ。性別ごとに固定して使う。
+  - 女性: `longanhuan_v3.1`（多言語・韓国語対応）
+  - 男性: `qwen-audio-3.1-tts-flash-haneul_ko`（韓国語専用の男性音声）
+  - 他の Qwen 音声（`longanlingxin` / `longanfengyue` / `xunanchuan` など）は韓国語非対応のため使わない。
 - **듣기 短文**: `ttsConversationModel` で話者ごとに声を切り替えて合成（`남자`/`여자` の2声、ラベルは読まない）。
 - **会話・談話・複合**: `ttsConversationModel` でまとめて1音声（モデルが分割合成の場合のみ `segmentAudioPaths`）。
 - 音声はセッション単位のディレクトリへ WAV/MP3 としてキャッシュし、グループ単位で重複生成を防ぐ。

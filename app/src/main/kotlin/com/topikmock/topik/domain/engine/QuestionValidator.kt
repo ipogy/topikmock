@@ -39,6 +39,9 @@ object QuestionValidator {
             if (q.turns.any { SPEAKER_LABEL_PATTERN.containsMatchIn(it.text) }) {
                 errors += "Dialogue[$idx] turn text contains a speaker label; labels are spoken by TTS."
             }
+            if (q.turns.any { !KoreanScriptGuard.isSpeakableKorean(it.text) }) {
+                errors += "Dialogue[$idx] turn text contains romanization or IPA notation."
+            }
             if (q.options.size != optionCount) errors += "Dialogue[$idx] must have $optionCount options."
             if (q.correctIndex !in 0 until optionCount) errors += "Dialogue[$idx] correctIndex out of range."
             if (q.options.any { it.text.isBlank() }) errors += "Dialogue[$idx] has blank option."
@@ -61,6 +64,12 @@ object QuestionValidator {
         if (dto.turns.any { it.speakerId !in speakerIds || it.text.isBlank() }) {
             errors += "Conversation contains undefined speakerId or empty turn text."
         }
+        if (dto.turns.any { !KoreanScriptGuard.isSpeakableKorean(it.text) }) {
+            errors += "Conversation turn text contains romanization or IPA notation."
+        }
+        if (dto.questions.any { !KoreanScriptGuard.isSpeakableKorean(it.question) }) {
+            errors += "Conversation question contains romanization or IPA notation."
+        }
         if (expectGraphic && dto.graphic == null) {
             errors += "Conversation graphic expected but graphic object is null."
         }
@@ -80,6 +89,9 @@ object QuestionValidator {
         val errors = mutableListOf<String>()
         if (dto.segments.isEmpty() || dto.segments.any { it.text.isBlank() }) {
             errors += "Monologue segments cannot be empty."
+        }
+        if (dto.segments.any { !KoreanScriptGuard.isSpeakableKorean(it.text) }) {
+            errors += "Monologue segment text contains romanization or IPA notation."
         }
         if (expectGraphic && dto.graphic == null) {
             errors += "Monologue graphic expected but graphic object is null."

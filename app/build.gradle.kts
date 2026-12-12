@@ -28,8 +28,8 @@ android {
         applicationId = "com.topikmock.topik"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.1.2"
+        versionCode = 6
+        versionName = "0.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

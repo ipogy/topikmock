@@ -32,7 +32,7 @@ data class AiModelConfig(
 
         const val DEFAULT_OPENROUTER_LLM_MODEL = "deepseek/deepseek-v4-flash-0731"
         const val DEFAULT_OPENROUTER_TTS_CONVERSATION_MODEL = "qwen/qwen-audio-3.1-tts-flash"
-        const val DEFAULT_OPENROUTER_TTS_SINGLE_MODEL = "hexgrad/kokoro-82m"
+        const val DEFAULT_OPENROUTER_TTS_SINGLE_MODEL = "qwen/qwen-audio-3.1-tts-flash"
         const val DEFAULT_OPENROUTER_TTS_MODEL = DEFAULT_OPENROUTER_TTS_CONVERSATION_MODEL
 
         val llmCandidates = listOf(

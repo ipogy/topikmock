@@ -76,6 +76,20 @@ class DialogueSchemaTest {
     }
 
     @Test
+    fun validator_rejectsIpaOrRomanizationInTurnText() {
+        val dto = batch(
+            turns = listOf(
+                DialogueTurnDto("남자", "회의가 곧 시작됩니다 [ˈhoi]."),
+                DialogueTurnDto("여자", "annyeonghaseyo")
+            )
+        )
+
+        val errors = QuestionValidator.validateDialogueBatch(dto, expectedCount = 1, optionCount = 4)
+
+        assertTrue(errors.any { it.contains("IPA notation") })
+    }
+
+    @Test
     fun schema_isValidJsonAndDescribesTurns() {
         val schema = kotlinx.serialization.json.Json.parseToJsonElement(
             GeminiJsonSchemas.dialogueBatchSchema(expectedCount = 2, optionCount = 4)
