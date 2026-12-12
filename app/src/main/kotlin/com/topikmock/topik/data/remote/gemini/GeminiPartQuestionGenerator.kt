@@ -91,7 +91,6 @@ class GeminiPartQuestionGenerator(private val runner: GeminiStructuredRunner) {
         avoidTopics: List<String>,
         config: AiModelConfig
     ): List<ExamQuestion> {
-        val voices = TopicDiversityEngine.balancedVoices(2)
         val dto = runner.generateWithRetry(
             modelId = config.llmModel,
             prompt = GeminiPromptFactory.listeningShortPrompt(
@@ -99,7 +98,6 @@ class GeminiPartQuestionGenerator(private val runner: GeminiStructuredRunner) {
                 type = examType,
                 level = level,
                 startNumber = startGlobal,
-                voices = voices,
                 avoidTopics = avoidTopics
             ),
             schema = GeminiJsonSchemas.dialogueBatchSchema(count, OPTION_COUNT),
@@ -113,8 +111,7 @@ class GeminiPartQuestionGenerator(private val runner: GeminiStructuredRunner) {
             unit = unit,
             startIndex = startIndex,
             startGlobal = startGlobal,
-            level = level,
-            voices = voices
+            level = level
         )
     }
 

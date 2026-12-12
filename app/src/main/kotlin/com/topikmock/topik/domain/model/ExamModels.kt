@@ -287,6 +287,7 @@ data class ListeningTurn(
     val voice: KoreanVoice = KoreanVoice.FEMALE_WARM,
     val text: String,
     val translationJa: String = "",
+    val romanization: String = "",
     val ttsStyleHint: String = ""
 )
 
@@ -484,11 +485,17 @@ data class DialogueOptionDto(
 )
 
 @Serializable
+data class DialogueTurnDto(
+    val speaker: String,
+    val text: String,
+    val romanization: String = "",
+    val translationJa: String = ""
+)
+
+@Serializable
 data class DialogueQuestionDto(
     val scenario: String,
-    val prompt: String,
-    val promptRomanization: String = "",
-    val promptJa: String,
+    val turns: List<DialogueTurnDto>,
     val options: List<DialogueOptionDto>,
     val correctIndex: Int,
     val explanationJa: String

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.topikmock.topik.R
 import com.topikmock.topik.audio.AudioPlaybackUiState
 import com.topikmock.topik.domain.model.ExamQuestion
+import com.topikmock.topik.domain.model.TopikPart
 import com.topikmock.topik.ui.components.ChoiceOptionRow
 import com.topikmock.topik.ui.components.ChoiceReviewState
 import com.topikmock.topik.ui.components.StatusPill
@@ -151,13 +152,18 @@ internal fun ReviewQuestionAndOptionsCard(
         border = BorderStroke(1.dp, AppColors.Border)
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val hidesScript = question.part == TopikPart.LISTENING_SHORT && question.listeningTurns.isNotEmpty()
             Text(
-                text = "Q${question.globalNumber}. ${question.prompt}",
+                text = if (hidesScript) {
+                    "Q${question.globalNumber}."
+                } else {
+                    "Q${question.globalNumber}. ${question.prompt}"
+                },
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = AppColors.TextPrimary
             )
-            if (question.promptJa.isNotBlank()) {
+            if (!hidesScript && question.promptJa.isNotBlank()) {
                 Text(question.promptJa, fontSize = 12.sp, color = AppColors.TextMuted)
             }
             question.options.forEachIndexed { idx, opt ->

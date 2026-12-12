@@ -101,12 +101,25 @@ object GeminiJsonSchemas {
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["scenario", "prompt", "promptRomanization", "promptJa", "options", "correctIndex", "explanationJa"],
+          "required": ["scenario", "turns", "options", "correctIndex", "explanationJa"],
           "properties": {
             "scenario": { "type": "string" },
-            "prompt": { "type": "string" },
-            "promptRomanization": { "type": "string" },
-            "promptJa": { "type": "string" },
+            "turns": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["speaker", "text", "romanization", "translationJa"],
+                "properties": {
+                  "speaker": { "type": "string", "enum": ["남자", "여자"] },
+                  "text": { "type": "string" },
+                  "romanization": { "type": "string" },
+                  "translationJa": { "type": "string" }
+                }
+              }
+            },
             "options": {
               "type": "array",
               "minItems": $optionCount,

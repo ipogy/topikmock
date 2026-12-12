@@ -22,7 +22,7 @@ class PartAudioSynthesizer(private val ttsClient: ListeningTtsClient, private va
             question
         } else {
             when (question.part) {
-                TopikPart.LISTENING_SHORT -> synthesizeStatementAudio(sessionId, question, spec, config)
+                TopikPart.LISTENING_SHORT -> synthesizeDialogueAudio(sessionId, question, spec, config)
                 TopikPart.LISTENING_MONOLOGUE, TopikPart.LISTENING_SET ->
                     synthesizeMonologueAudio(sessionId, question, spec, config)
                 TopikPart.LISTENING_CONVERSATION -> synthesizeConversationAudio(sessionId, question, spec, config)
@@ -31,22 +31,23 @@ class PartAudioSynthesizer(private val ttsClient: ListeningTtsClient, private va
         }
     }
 
-    private suspend fun synthesizeStatementAudio(
+    private suspend fun synthesizeDialogueAudio(
         sessionId: String,
         question: ExamQuestion,
         spec: QuestionAudioSpec,
         config: AiModelConfig
     ): ExamQuestion {
-        val promptVoice = question.listeningTurns.getOrNull(0)?.voice ?: KoreanVoice.FEMALE_WARM
-        val mainPath = cacheManager.findExistingFile(sessionId, "${spec.audioGroupId}_q.wav") ?: run {
-            val wav = ttsClient.synthesizeSingleSpeakerWav(
-                modelId = config.ttsSingleModel,
-                text = question.prompt,
-                voice = promptVoice,
-                styleHint = "natural standard Korean test narrator",
-                voiceName = VOICE_FEMALE
+        val fileName = "${spec.audioGroupId}_q.wav"
+        val mainPath = cacheManager.findExistingFile(sessionId, fileName) ?: run {
+            val wav = ttsClient.synthesizeConversationWav(
+                modelId = config.ttsConversationModel,
+                turns = question.listeningTurns,
+                speakerVoices = mapOf(
+                    "SPEAKER_A" to VOICE_FEMALE,
+                    "SPEAKER_B" to VOICE_MALE
+                )
             )
-            cacheManager.saveAudioWav(sessionId, "${spec.audioGroupId}_q.wav", wav)
+            cacheManager.saveAudioWav(sessionId, fileName, wav)
         }
         return question.copy(audioSpec = spec.copy(mainAudioPath = mainPath))
     }

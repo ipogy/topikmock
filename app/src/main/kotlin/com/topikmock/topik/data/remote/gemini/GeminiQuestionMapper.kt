@@ -25,6 +25,8 @@ internal object GeminiQuestionMapper {
     private const val DIALOGUE_ANSWER_PAUSE_SECONDS = 5
     private const val AUDIO_SET_PREREAD_SECONDS = 10
     private const val AUDIO_SET_ANSWER_PAUSE_SECONDS = 8
+    private const val SPEAKER_FEMALE = "SPEAKER_A"
+    private const val SPEAKER_MALE = "SPEAKER_B"
 
     fun mapDialogueBatch(
         dto: DialogueBatchResponseDto,
@@ -33,14 +35,24 @@ internal object GeminiQuestionMapper {
         startIndex: Int,
         startGlobal: Int,
         level: TopikLevel,
-        voices: List<KoreanVoice>,
         random: Random = Random.Default
     ): List<ExamQuestion> = dto.questions.mapIndexed { idx, q ->
-        val promptVoice = voices.getOrElse(idx) { KoreanVoice.FEMALE_WARM }
         val rawOptions = q.options.map { opt ->
             QuestionOption(opt.label, opt.text, opt.translationJa, opt.distractorTrapType, opt.romanization)
         }
         val (shuffledOptions, shuffledCorrectIdx) = randomizeOptionOrder(rawOptions, q.correctIndex, random)
+        val turns = q.turns.map { turn ->
+            val isFemale = turn.speaker.contains("여")
+            ListeningTurn(
+                speakerId = if (isFemale) SPEAKER_FEMALE else SPEAKER_MALE,
+                roleName = turn.speaker.trim(),
+                voice = if (isFemale) KoreanVoice.FEMALE_WARM else KoreanVoice.MALE_CALM,
+                text = turn.text.trim(),
+                translationJa = turn.translationJa.trim(),
+                romanization = turn.romanization.trim(),
+                ttsStyleHint = "natural conversational Korean"
+            )
+        }
         ExamQuestion(
             questionId = UUID.randomUUID().toString(),
             setGroupId = "${part.name.lowercase()}_${startIndex + idx}",
@@ -51,22 +63,25 @@ internal object GeminiQuestionMapper {
             globalNumber = startGlobal + idx,
             level = level,
             topic = q.scenario,
-            prompt = q.prompt,
-            promptRomanization = q.promptRomanization,
-            promptJa = q.promptJa,
+            prompt = joinScript(turns) { it.text },
+            promptRomanization = joinScript(turns) { it.romanization },
+            promptJa = joinScript(turns) { it.translationJa },
             options = shuffledOptions,
             correctIndex = shuffledCorrectIdx,
             explanationJa = q.explanationJa,
-            listeningTurns = listOf(
-                ListeningTurn("NARRATOR", "アナウンサー", promptVoice, q.prompt, q.promptJa)
-            ),
+            listeningTurns = turns,
             audioSpec = QuestionAudioSpec(
                 audioGroupId = "${part.name.lowercase()}_${startIndex + idx}",
                 postAnswerPauseSeconds = DIALOGUE_ANSWER_PAUSE_SECONDS,
-                voicesLabel = promptVoice.code
+                voicesLabel = turns.joinToString("/") { it.voice.code }
             )
         )
     }
+
+    private fun joinScript(turns: List<ListeningTurn>, selector: (ListeningTurn) -> String): String =
+        turns.joinToString("\n") { turn ->
+            "${turn.roleName}: ${selector(turn)}".trimEnd()
+        }
 
     fun mapConversationSet(
         dto: ConversationSetResponseDto,

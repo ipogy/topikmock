@@ -60,7 +60,6 @@ object GeminiPromptFactory {
         type: TopikExamType,
         level: TopikLevel,
         startNumber: Int,
-        voices: List<KoreanVoice>,
         avoidTopics: List<String>
     ): String {
         val seed = TopicDiversityEngine.freshSeedTag()
@@ -79,19 +78,20 @@ object GeminiPromptFactory {
             場面候補：${domains.joinToString(" | ")}。
             設問タイプの目安：$typeHint
             会話の切り口：${interactions.joinToString(" | ")}。
-            話者音色の候補：${voices.joinToString { it.code }}。
 
             作題ルール：
-            - prompt は会話の台本。1〜3往復、各発話は20〜45字程度。話者名は「남자:」「여자:」で示す。
+            - 会話は turns 配列で表す。2〜6発話（1〜3往復）、各 text は20〜45字程度。
+            - turns[].speaker は「남자」「여자」のいずれか。1問の中で両方を必ず使う。
+            - turns[].text には話者名や「남자:」「여자:」などのラベル・記号を入れない（そのまま音声合成される）。
             - 1問につき1つの聞き取りポイント（応答・場所・話題・内容）だけを問う。
-            - 応答問題では、prompt の最後に相手の発話を置き、options を4つの応答文にする。
+            - 応答問題では、最後の turn に相手の発話を置き、options を4つの応答文にする。
             - 場所問題では options を場所名（カフェ、図書館、病院など）にし、会話中の手がかりから1つに絞れるようにする。
             - 話題問題では options を「〜について」の名詞句にする。
             - 内容一致問題では options を平叙文にし、正解だけが会話の内容と一致するようにする。
             - $DISTRACTOR_RULES
             - $PARAPHRASE_RULE
 
-            scenario には場面を日本語で短く書く。promptJa は会話全体の日本語訳。
+            scenario には場面を日本語で短く書く。turns[].translationJa には各発話の日本語訳を入れる。
             explanationJa は正解の根拠となる発話を引用し、代表的な誤答がどこでずれるかを説明する。
             ${difficultyRule(type, level)}
             $CLICHE_GUARD

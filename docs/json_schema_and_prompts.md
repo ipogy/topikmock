@@ -47,7 +47,7 @@ AI 生成（Gemini Structured Outputs / OpenRouter）で TOPIK 形式の 듣기�
 
 | パート | DTO / スキーマ | 生成単位 | ポイント |
 |---|---|---|---|
-| `LISTENING_SHORT` | `DialogueBatchResponseDto` | まとめて `count` 問 | 応答・場所・話題・内容一致を番号帯で出し分け |
+| `LISTENING_SHORT` | `DialogueBatchResponseDto` | まとめて `count` 問 | 台本は `turns[{speaker,text}]`（`남자`/`여자`）。話者名は発話 text に含めず、TTS は text のみ読み上げる |
 | `LISTENING_CONVERSATION` | `ConversationSetResponseDto` | 1音声（複数設問） | 話者・声色・台本（`turns`）＋設問群 |
 | `LISTENING_MONOLOGUE` / `LISTENING_SET` | `MonologueSetResponseDto` | 1音声（複数設問） | 談話・説明文。`graphic` を任意で持つ |
 | `READING_FILL` | `ReadingFillBatchResponseDto` | まとめて `count` 問 | 1文の空欄（`____`）に語彙・文法を補う |
@@ -75,6 +75,8 @@ AI 生成（Gemini Structured Outputs / OpenRouter）で TOPIK 形式の 듣기�
 - 選択肢数が 4 であること（`STANDARD_CHOICES`）
 - `correctIndex` が選択肢範囲内であること
 - 選択肢テキストに重複がないこと
+- 短文聴解は `turns` が 2 つ以上あり、`남자` と `여자` の両方を含むこと
+- `turns[].text` に `남자:` などの話者ラベルを入れないこと（そのまま音声合成されるため）
 - 空欄補充は `____` を含み、正解が空欄位置に入ること
 - 資料問題は `evidenceDocIndex` が `documents` の範囲内であること
 - 書き取りセットは 4 問・配点 10/10/30/50・本文が空でないこと
@@ -86,7 +88,7 @@ AI 生成（Gemini Structured Outputs / OpenRouter）で TOPIK 形式の 듣기�
 
 ## 5. 音声合成
 
-- **듣기 短文**: `ttsSingleModel` で1問1音声。
+- **듣기 短文**: `ttsConversationModel` で話者ごとに声を切り替えて合成（`남자`/`여자` の2声、ラベルは読まない）。
 - **会話・談話・複合**: `ttsConversationModel` でまとめて1音声（モデルが分割合成の場合のみ `segmentAudioPaths`）。
 - 音声はセッション単位のディレクトリへ WAV/MP3 としてキャッシュし、グループ単位で重複生成を防ぐ。
 - 無音パート（`getOrCreateSilenceWav`）を挟み、TOPIK の「問題→間隔→次の問題」に近いテンポを作る。

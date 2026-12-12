@@ -13,6 +13,11 @@ object QuestionValidator {
     private const val STANDARD_CHOICES = 4
     private const val WRITING_TASK_COUNT = 4
     private const val BLANK_TOKEN = "____"
+    private const val MIN_DIALOGUE_TURNS = 2
+    private const val SPEAKER_MALE = "남자"
+    private const val SPEAKER_FEMALE = "여자"
+    private val DIALOGUE_SPEAKERS = setOf(SPEAKER_MALE, SPEAKER_FEMALE)
+    private val SPEAKER_LABEL_PATTERN = Regex("""(?m)^\s*(남자|여자|남|여|화자|SPEAKER)\s*[:：]""")
     private const val MAX_WRITING_SCORE = 100
 
     fun validateDialogueBatch(dto: DialogueBatchResponseDto, expectedCount: Int, optionCount: Int): List<String> {
@@ -21,7 +26,19 @@ object QuestionValidator {
             errors += "Listening dialogue: expected $expectedCount questions, got ${dto.questions.size}."
         }
         dto.questions.forEachIndexed { idx, q ->
-            if (q.prompt.isBlank()) errors += "Dialogue[$idx] prompt blank."
+            if (q.turns.size < MIN_DIALOGUE_TURNS) {
+                errors += "Dialogue[$idx] needs at least $MIN_DIALOGUE_TURNS turns, got ${q.turns.size}."
+            }
+            if (q.turns.any { it.text.isBlank() }) errors += "Dialogue[$idx] has blank turn text."
+            if (q.turns.none { it.speaker == SPEAKER_FEMALE } || q.turns.none { it.speaker == SPEAKER_MALE }) {
+                errors += "Dialogue[$idx] must include both $SPEAKER_MALE and $SPEAKER_FEMALE."
+            }
+            if (q.turns.any { it.speaker !in DIALOGUE_SPEAKERS }) {
+                errors += "Dialogue[$idx] has an unsupported speaker label."
+            }
+            if (q.turns.any { SPEAKER_LABEL_PATTERN.containsMatchIn(it.text) }) {
+                errors += "Dialogue[$idx] turn text contains a speaker label; labels are spoken by TTS."
+            }
             if (q.options.size != optionCount) errors += "Dialogue[$idx] must have $optionCount options."
             if (q.correctIndex !in 0 until optionCount) errors += "Dialogue[$idx] correctIndex out of range."
             if (q.options.any { it.text.isBlank() }) errors += "Dialogue[$idx] has blank option."

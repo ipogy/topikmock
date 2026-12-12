@@ -253,6 +253,30 @@ class OpenRouterRestClientTest {
     }
 
     @Test
+    fun audioSynthesizer_shortDialogue_speaksOnlyTurnText() = runTest {
+        val cache = AudioCacheManager(ApplicationProvider.getApplicationContext())
+        cache.clearAllAudio()
+        val client = OpenRouterRestClient(fakeKeyProvider, baseUrl = server.url("").toString().trimEnd('/'))
+        val synthesizer = OpenRouterAudioSynthesizer(client, cache)
+
+        val fakeMp3 = byteArrayOf(0x49, 0x44, 0x33, 0x04)
+        repeat(2) { server.enqueue(MockResponse().setBody(Buffer().write(fakeMp3))) }
+        val config = AiModelConfig.defaultForProvider(AiProvider.OPEN_ROUTER)
+        val question = sampleListeningQuestion(TopikPart.LISTENING_SHORT, "p1_s0", 0).copy(
+            prompt = "남자: 회의가 곧 시작됩니다.\n여자: 네, 화요일 아침에 시작합니다."
+        )
+
+        val synthesized = synthesizer.synthesizeForQuestion("or_short_dialogue", question, config)
+
+        assertEquals(2, synthesized.audioSpec!!.segmentAudioPaths.size)
+        val bodies = (1..2).map { server.takeRequest().body.readUtf8() }
+        bodies.forEach { body ->
+            assertFalse(body.contains("남자"))
+            assertFalse(body.contains("여자"))
+        }
+    }
+
+    @Test
     fun generateImage_museImage_sendsImagesEndpointAndDecodesBase64() = runTest {
         val fakeJpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(fakeJpeg)

@@ -111,8 +111,14 @@ internal class ExamListeningCoordinator(
 
     private suspend fun appendDialogueClips(clips: MutableList<PlaybackClipItem>, spec: QuestionAudioSpec) {
         val gap = cacheManager.getOrCreateSilenceWav(1)
-        spec.mainAudioPath?.let { clips += PlaybackClipItem(it, "問題音声") }
-        if (spec.mainAudioPath != null && spec.optionAudioPaths.isNotEmpty()) {
+        if (spec.segmentAudioPaths.isNotEmpty()) {
+            spec.segmentAudioPaths.forEach { segPath ->
+                clips += PlaybackClipItem(segPath, "問題音声")
+            }
+        } else {
+            spec.mainAudioPath?.let { clips += PlaybackClipItem(it, "問題音声") }
+        }
+        if (spec.optionAudioPaths.isNotEmpty()) {
             clips += PlaybackClipItem(gap, "選択肢")
         }
         spec.optionAudioPaths.forEachIndexed { optIdx, path ->
@@ -155,9 +161,13 @@ internal class ExamListeningCoordinator(
             val clips = mutableListOf<PlaybackClipItem>()
             when (question.part) {
                 TopikPart.LISTENING_SHORT -> {
-                    spec.mainAudioPath?.let {
-                        clips += PlaybackClipItem(it, "問題音声")
-                        if (spec.optionAudioPaths.isNotEmpty()) clips += PlaybackClipItem(gap, "選択肢待機")
+                    val mainClips = spec.segmentAudioPaths.ifEmpty { listOfNotNull(spec.mainAudioPath) }
+                    mainClips.forEachIndexed { idx, path ->
+                        val suffix = if (mainClips.size > 1) " (${idx + 1}/${mainClips.size})" else ""
+                        clips += PlaybackClipItem(path, "問題音声$suffix")
+                    }
+                    if (mainClips.isNotEmpty() && spec.optionAudioPaths.isNotEmpty()) {
+                        clips += PlaybackClipItem(gap, "選択肢待機")
                     }
                     spec.optionAudioPaths.forEachIndexed { idx, path ->
                         clips += PlaybackClipItem(path, "選択肢 (${'A' + idx})", optionIndex = idx)

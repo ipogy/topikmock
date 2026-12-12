@@ -34,7 +34,7 @@ class OpenRouterAudioSynthesizer(
             question
         } else {
             when (question.part) {
-                TopikPart.LISTENING_SHORT -> synthesizeStatementAudio(sessionId, question, spec, config)
+                TopikPart.LISTENING_SHORT -> synthesizeDialogueAudio(sessionId, question, spec, config)
                 TopikPart.LISTENING_MONOLOGUE, TopikPart.LISTENING_SET ->
                     synthesizeMonologueAudio(sessionId, question, spec, config)
                 TopikPart.LISTENING_CONVERSATION -> synthesizeConversationAudio(sessionId, question, spec, config)
@@ -43,29 +43,27 @@ class OpenRouterAudioSynthesizer(
         }
     }
 
-    private suspend fun synthesizeStatementAudio(
+    private suspend fun synthesizeDialogueAudio(
         sessionId: String,
         question: ExamQuestion,
         spec: QuestionAudioSpec,
         config: AiModelConfig
     ): ExamQuestion {
-        val modelId = config.ttsSingleModel
-        val profile = OpenRouterTtsVoiceCatalog.profileForModel(modelId)
-        val promptVoice = question.listeningTurns.getOrNull(0)?.voice ?: KoreanVoice.FEMALE_WARM
-        val mainPath = synthesizeAndSaveIfMissing(
-            sessionId = sessionId,
-            fileName = "${spec.audioGroupId}_q.${profile.fileExt}",
-            modelId = modelId,
-            text = question.prompt,
-            voice = OpenRouterTtsVoiceCatalog.pickVoice(
-                modelId = modelId,
-                isFemale = isFemale(promptVoice),
-                slot = 0
-            ),
-            styleHint = "natural standard Korean test narrator",
-            profile = profile
-        )
-        return question.copy(audioSpec = spec.copy(mainAudioPath = mainPath))
+        val convModelId = config.ttsConversationModel
+        val convProfile = OpenRouterTtsVoiceCatalog.profileForModel(convModelId)
+        val (mainPath, segPaths) = if (convProfile.mergeDialogue) {
+            synthesizeMergedConversation(
+                sessionId,
+                spec,
+                convModelId,
+                convProfile,
+                question.listeningTurns
+            ) to emptyList()
+        } else {
+            val segs = synthesizeSplitConversation(sessionId, spec, convModelId, convProfile, question.listeningTurns)
+            segs.firstOrNull() to segs
+        }
+        return question.copy(audioSpec = spec.copy(mainAudioPath = mainPath, segmentAudioPaths = segPaths))
     }
 
     private suspend fun synthesizeConversationAudio(
