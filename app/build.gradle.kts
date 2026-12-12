@@ -28,7 +28,7 @@ android {
         applicationId = "com.topikmock.topik"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
+        versionCode = 4
         versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -49,13 +49,13 @@ android {
         create("topik1") {
             dimension = "exam"
             applicationIdSuffix = ".i"
-            resValue("string", "app_name", "TOPIK I 讓｡隧ｦ")
+            resValue("string", "app_name", "TOPIK I 模試")
             buildConfigField("String", "EXAM_TYPE", "\"I\"")
         }
         create("topik2") {
             dimension = "exam"
             applicationIdSuffix = ".ii"
-            resValue("string", "app_name", "TOPIK II 讓｡隧ｦ")
+            resValue("string", "app_name", "TOPIK II 模試")
             buildConfigField("String", "EXAM_TYPE", "\"II\"")
         }
     }
